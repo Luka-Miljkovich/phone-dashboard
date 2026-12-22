@@ -1,6 +1,6 @@
 # Desk dashboard, featuring Ajk
 
-I wanted something on my desk that shows me the few things I actually look for during the day. So I wiped a Samsung Galaxy A54, turned it sideways and built this for it.
+I saw an old Samsung Galaxy A54 lying around and wanted to put it to good use. I also wanted something on my desk that shows me the few things I actually look for during the day. So I wiped the phone, turned it sideways and built this for it.
 
 ![Sunny day: Ajk chasing his orange ball](docs/sun.png)
 
