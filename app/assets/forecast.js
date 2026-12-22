@@ -1,6 +1,8 @@
 // Turns the hourly forecast into four 3-hour blocks.
-const kindOf = (code, day = 1) => code >= 95 ? 'storm' : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow'
-  : code >= 51 ? 'rain' : code >= 45 ? 'fog' : code === 3 ? 'cloud' : code === 2 ? (day ? 'partly' : 'cloud') : day ? 'sun' : 'moon';
+// Codes 0 to 2 only mean "not overcast", so more than half cloud still counts as cloudy.
+const mostlyCloudy = (code, cover) => code < 3 && cover > 50;
+const kindOf = (code, day = 1, cover = 0) => code >= 95 ? 'storm' : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow'
+  : code >= 51 ? 'rain' : code >= 45 ? 'fog' : code === 3 || mostlyCloudy(code, cover) ? 'cloud' : code === 2 ? (day ? 'partly' : 'cloud') : day ? 'sun' : 'moon';
 
 function outlook(w) {
   const h = w.hourly, hour = i => h.time[i].slice(11, 16);
@@ -41,4 +43,4 @@ function weatherIcon(kind) {
   return c;
 }
 
-if (typeof module !== 'undefined') module.exports = {outlook, ICONS};
+if (typeof module !== 'undefined') module.exports = {outlook, kindOf, mostlyCloudy, ICONS};

@@ -124,12 +124,12 @@ async function loadWeather() {
   const [lat, lon] = Android.location().split(',');
   if (!lon) { $('sky').textContent = 'Location unavailable'; return; }
   try {
-    const w = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code,is_day&timezone=auto&forecast_days=2`);
+    const w = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code,is_day&timezone=auto&forecast_days=2`);
     const d = w.daily;
     $('temp').textContent = Math.round(w.current.temperature_2m) + '°';
-    $('sky').textContent = SKY[w.current.weather_code] || 'Unknown conditions';
+    $('sky').textContent = mostlyCloudy(w.current.weather_code, w.current.cloud_cover) ? 'Mostly cloudy' : SKY[w.current.weather_code] || 'Unknown conditions';
     $('range').textContent = `High ${Math.round(d.temperature_2m_max[0])}°, low ${Math.round(d.temperature_2m_min[0])}°, rain ${d.precipitation_probability_max[0]}%`;
-    scene.setWeather(kindOf(w.current.weather_code, w.current.is_day), !w.current.is_day); // what it is like outside right now
+    scene.setWeather(kindOf(w.current.weather_code, w.current.is_day, w.current.cloud_cover), !w.current.is_day); // what it is like outside right now
     $('blocks').replaceChildren(...outlook(w).map(b => {
       const el = document.createElement('div'), line = (t, c) => { const d = document.createElement('div'); d.textContent = t; d.className = c; return d; };
       el.append(line(b.time, 'muted small'), weatherIcon(b.kind), line(b.temp + '°', ''), line(b.rain + '%', 'muted small'));

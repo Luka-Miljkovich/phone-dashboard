@@ -100,6 +100,7 @@ function startScene(canvas, random = Math.random) {
       box(a - 6, b - 9, 12, 18, '#f2b544'); box(a - 9, b - 6, 18, 12, '#f2b544'); box(a - 8, b - 8, 16, 16, '#f2b544');
       const o = f % 20 < 10 ? 13 : 14;
       for (const [i, j] of [[0, -1], [0, 1], [-1, 0], [1, 0], [.7, -.7], [-.7, .7], [.7, .7], [-.7, -.7]]) box(a + i * o - 1, b + j * o - 1, 2, 2, '#f2b544');
+      if (look === 'partly') { box(a - 8, b - 1, 18, 5, '#c9d3da'); box(a - 15, b + 4, 32, 5, '#c9d3da'); box(a - 20, b + 9, 42, 6, '#c9d3da'); box(a - 17, b + 15, 36, 2, '#9aa8b3'); }
     }
     if (look === 'moon') {
       for (let i = 0; i < 40; i++) if ((f + i * 7) % 60 > 4) box(i * 97 % W, i * 53 % 125, 1, 1, '#8f9bb3');
