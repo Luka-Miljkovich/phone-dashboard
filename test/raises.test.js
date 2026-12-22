@@ -1,4 +1,4 @@
-const assert = require('assert'), {raiseCounter, nextStreak} = require('../app/assets/raises.js');
+const assert = require('assert'), {raiseCounter, nextStreak, blackout} = require('../app/assets/raises.js');
 const body = (left, right = left, face = 1, hands = 1) => {
   const p = [];
   const at = (i, x, y, visibility) => p[i] = {x, y, visibility};
@@ -19,9 +19,22 @@ assert.equal(run(times5([down, down, body(.1, .1, .2), body(.1, .1, .2)])), 0, '
 assert.equal(run(times5([down, down, body(.1, .1, 1, .1), body(.1, .1, 1, .1)])), 0, 'raised hands not seen');
 assert.equal(raiseCounter()(undefined).visible, false);
 const days = list => list.reduce((s, [day, raised]) => nextStreak(s, day, raised), {days: 0, last: 0}).days;
-assert.equal(days([[10, true], [11, true], [12, true]]), 3);
-assert.equal(days([[10, true], [10, true]]), 1, 'two alarms in one day');
-assert.equal(days([[10, true], [11, true], [13, true]]), 1, 'a missed day starts over');
-assert.equal(days([[10, true], [11, false], [12, true]]), 2, 'broken camera keeps the streak');
-assert.equal(days([[10, false]]), 0);
+// Day 4 is a Monday, 8 a Friday, 11 the next Monday.
+assert.equal(days([[4, true], [5, true], [6, true]]), 3);
+assert.equal(days([[4, true], [4, true]]), 1, 'two alarms in one day');
+assert.equal(days([[4, true], [5, true], [7, true]]), 1, 'a missed day starts over');
+assert.equal(days([[4, true], [5, false], [6, true]]), 2, 'broken camera keeps the streak');
+assert.equal(days([[7, true], [8, true], [11, true]]), 3, 'the weekend keeps the streak');
+assert.equal(days([[7, true], [11, true]]), 1, 'a missed Friday does not');
+assert.equal(days([[4, false]]), 0);
+const at = (day, h, m = 0) => new Date(2026, 11, day, h, m), black = (now, next, rang = false) => blackout(now, next && next.getTime(), rang);
+assert.equal(black(at(22, 23, 59), at(23, 7)), false, 'not before midnight');
+assert.equal(black(at(23, 0), at(23, 7)), true, 'from midnight');
+assert.equal(black(at(23, 6, 59), at(23, 7)), true, 'until the alarm');
+assert.equal(black(at(23, 7), at(24, 7)), false, 'alarm rings');
+assert.equal(black(at(23, 5, 10), at(24, 5), true), false, 'stays on after an early alarm');
+assert.equal(black(at(26, 3), at(28, 7)), true, 'Saturday night');
+assert.equal(black(at(26, 6), at(28, 7)), false, 'Saturday morning');
+assert.equal(black(at(23, 6), 0), false, 'alarm off');
+assert.equal(black(at(23, 14), at(23, 18)), false, 'evening alarm');
 console.log('ok');

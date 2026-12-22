@@ -22,10 +22,20 @@ function raiseCounter() {
   };
 }
 
-// Days in a row the alarm was stopped by raising arms. A day with a broken camera neither adds to it nor ends it.
+// Day 0 was a Thursday, so 2 and 3 are the weekend, when the alarm does not ring.
+const lastWorkday = day => { do day--; while (day % 7 === 2 || day % 7 === 3); return day; };
+
+// Workdays in a row the alarm was stopped by raising arms. A day with a broken camera neither adds to it nor ends it.
 function nextStreak({days, last}, today, raised) {
   if (last === today) return {days, last};
-  return {days: (last === today - 1 ? days : 0) + (raised ? 1 : 0), last: today};
+  return {days: (last >= lastWorkday(today) ? days : 0) + (raised ? 1 : 0), last: today};
 }
 
-if (typeof module !== 'undefined') module.exports = {raiseCounter, nextStreak};
+// Black from midnight until the morning alarm. Without one, or once it has rung, until 6:00 at the latest.
+function blackout(now, nextAlarm, rang) {
+  const next = new Date(nextAlarm);
+  if (nextAlarm && next.toDateString() === now.toDateString() && next.getHours() < 12) return now < next;
+  return !rang && now.getHours() < 6;
+}
+
+if (typeof module !== 'undefined') module.exports = {raiseCounter, nextStreak, blackout};

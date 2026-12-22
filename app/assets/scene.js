@@ -1,5 +1,5 @@
-// The daytime background: sky, weather, a field and a doghouse, with the dog living in it. setWeather() picks the scene.
-const SCENE = {w: 384, h: 177, field: 148, feet: 173, home: 6, snowman: 205, byAlarm: 122, byWord: 236, byUsage: 212};
+// The background: sky, weather, a field and a doghouse, with the dog living in it. setWeather() picks the scene.
+const SCENE = {w: 384, h: 177, field: 148, feet: 169, home: 6, snowman: 205, byAlarm: 122, byWord: 236, byUsage: 212};
 const SKIES = { // sky, ground, darker ground, tufts
   sun: ['#23598a', '#3f8a3a', '#347530', '#5fae4e'], moon: ['#0f1a30', '#1d4427', '#183a21', '#2c5c36'],
   partly: ['#345f82', '#3d8038', '#326c2f', '#569a49'], cloud: ['#414d59', '#3a6b38', '#305a2f', '#4d8248'],
@@ -20,13 +20,16 @@ function startScene(canvas, random = Math.random) {
   ctx.scale(2, 2); // the canvas has twice the dots, for the dog
   const top = feet - DOG.ground, min = 0, max = W - DOG.w;
   let kind = 'cloud', dark = false, f = 0;
-  let x = 170, left = false, mode = 'sit', t = 0, last = '', rested = true, pace = 5, usageHigh = false, urgent = false, hold = false, ball = null, goal = x, then = 'sit', laps = 0, len = 60;
+  let x = 170, left = false, mode = 'sit', t = 0, last = '', rested = true, pace = 5, usageHigh = false, urgent = '', asleep = false, hold = false, ball = null, goal = x, then = 'sit', laps = 0, len = 60;
   const box = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(a), Math.round(b), w, h); };
   const go = m => { mode = m; t = 0; len = (LENGTH[m] || 0) * (.5 + random() * 1.5); };
   const moveTo = (to, after, speed = 1.5) => { pace = speed; goal = Math.max(min, Math.min(max, to)); then = after; if (goal !== x) left = goal < x; go('run'); };
 
+  const goHome = speed => { if (x === home) { left = false; go('inside'); } else moveTo(home, 'inside', speed); };
+
   function next() {
-    if (urgent) { rested = true; moveTo(byUsage, 'growl', 3); return; }
+    if (asleep) return goHome(3);
+    if (urgent) { rested = true; moveTo(urgent === 'growl' ? byUsage : byWord, urgent, 3); return; }
     // After everything he does, he rests for 20 to 50 seconds. In rain he just stays in.
     rested = !rested;
     if (!rested && TRICKS[kind].length > 1) {
@@ -37,7 +40,7 @@ function startScene(canvas, random = Math.random) {
     const all = usageHigh && TRICKS[kind].length > 1 ? [...TRICKS[kind], 'growl', 'growl', 'growl'] : TRICKS[kind];
     const options = all.filter(m => m !== last), m = options.length ? options[Math.floor(random() * options.length)] : TRICKS[kind][0];
     last = m;
-    if (m === 'nap') moveTo(home, 'inside');
+    if (m === 'nap') goHome();
     else if (m === 'walk') moveTo(x > (min + max) / 2 ? random() * 60 : max - random() * 60, 'done');
     else if (m === 'alarm') moveTo(byAlarm, 'alarm');
     else if (m === 'growl') moveTo(byUsage, 'growl', 3);
@@ -46,6 +49,13 @@ function startScene(canvas, random = Math.random) {
     else if (m === 'run') { laps = 3; moveTo(x > (min + max) / 2 ? min : max, 'lap', 5); }
     else if (m === 'fetch') { left = x > (min + max) / 2; hold = true; go('ready'); }
     else go(m);
+  }
+
+  // Drops what he is doing if that is resting or sleeping, otherwise goes as soon as he is done.
+  function hurry(what) {
+    if (asleep) return;
+    urgent = what;
+    if (['sit', 'lie', 'stand', 'snooze', 'inside'].includes(mode)) next();
   }
 
   function live() {
@@ -65,10 +75,11 @@ function startScene(canvas, random = Math.random) {
       x += Math.sign(d) * Math.min(pace, Math.abs(d));
       if (Math.abs(d) < 1) {
         if (then === 'drop' || then === 'done') { hold = false; next(); }
-        else if (then === 'growl') { left = urgent = false; go('growl'); }
-        else if (then === 'alarm' || then === 'word') { left = then === 'word'; go('alert'); }
+        else if (then === 'growl') { left = false; urgent = ''; go('growl'); }
+        else if (then === 'alarm' || then === 'word') { left = then === 'word'; if (urgent === then) urgent = ''; go('alert'); }
         else if (then === 'lap') { if (--laps > 0) moveTo(left ? max : min, 'lap', 5); else next(); }
         else if (then === 'greet') { left = false; go(random() < .5 ? 'bark' : 'admire'); }
+        else if (urgent) next(); // no nap first
         else { left = false; go(then); }
       }
     } else if (len && t > len) next();
@@ -78,39 +89,51 @@ function startScene(canvas, random = Math.random) {
     }
   }
 
+  const looks = () => asleep && (kind === 'sun' || kind === 'partly') ? 'moon' : kind; // it can still be light at 20:00
+
   function sky() {
-    const [air, ground, shade, tuft] = SKIES[kind];
+    const look = looks();
+    const [air, ground, shade, tuft] = SKIES[look];
     box(0, 0, W, H, air);
-    if (kind === 'sun' || kind === 'partly') {
-      const a = 117, b = 104;
+    if (look === 'sun' || look === 'partly') {
+      const a = 350, b = 21; // right of "Claude usage", like the moon
       box(a - 6, b - 9, 12, 18, '#f2b544'); box(a - 9, b - 6, 18, 12, '#f2b544'); box(a - 8, b - 8, 16, 16, '#f2b544');
       const o = f % 20 < 10 ? 13 : 14;
       for (const [i, j] of [[0, -1], [0, 1], [-1, 0], [1, 0], [.7, -.7], [-.7, .7], [.7, .7], [-.7, -.7]]) box(a + i * o - 1, b + j * o - 1, 2, 2, '#f2b544');
     }
-    if (kind === 'moon') {
-      box(110, 97, 14, 14, '#e6e0d2'); box(115, 95, 12, 12, SKIES.moon[0]);
+    if (look === 'moon') {
       for (let i = 0; i < 40; i++) if ((f + i * 7) % 60 > 4) box(i * 97 % W, i * 53 % 125, 1, 1, '#8f9bb3');
     }
-    const clouds = {partly: 3, cloud: 6, rain: 7, storm: 7, snow: 5, fog: 3}[kind] || 0;
-    ctx.globalAlpha = kind === 'storm' || kind === 'rain' ? .1 : .14; // faint, the text sits on top
+    const clouds = {partly: 3, cloud: 6, rain: 7, storm: 7, snow: 5, fog: 3}[look] || 0;
+    ctx.globalAlpha = look === 'storm' || look === 'rain' ? .1 : .14; // faint, the text sits on top
     for (let i = 0; i < clouds; i++) {
       const a = (i * 71 + f * .12 * (1 + i % 3 * .4)) % (W + 80) - 70, b = 6 + i * 37 % 100;
       box(a + 14, b, 24, 6, '#fff'); box(a + 6, b + 6, 46, 6, '#fff'); box(a, b + 12, 62, 8, '#fff');
     }
-    if (kind === 'fog') for (let i = 0; i < 7; i++) box((i * 90 + f * .3) % (W + 200) - 200, 20 + i * 22, 200, 6, '#fff');
+    if (look === 'fog') for (let i = 0; i < 7; i++) box((i * 90 + f * .3) % (W + 200) - 200, 20 + i * 22, 200, 6, '#fff');
     ctx.globalAlpha = 1;
     box(0, field, W, H - field, ground);
     for (let i = 0; i < 16; i++) box(i * 53 % W, field + 6 + i * 17 % 24, 18, 2, shade);
-    for (let i = 0; i < 60; i++) box(i * 61 % W, field + i * 13 % 30 - 1, 1, kind === 'snow' ? 1 : 3, tuft);
-    if (kind === 'sun') for (let i = 0; i < 12; i++) box(i * 83 % W, field + 4 + i * 11 % 24, 2, 2, i % 2 ? '#f4efe4' : '#f0c64f');
-    if (dark && kind !== 'moon') { ctx.globalAlpha = .45; box(0, 0, W, H, '#050a18'); ctx.globalAlpha = 1; }
-    if (kind === 'rain' || kind === 'storm') {
+    for (let i = 0; i < 60; i++) box(i * 61 % W, field + i * 13 % 30 - 1, 1, look === 'snow' ? 1 : 3, tuft);
+    if (look === 'sun') for (let i = 0; i < 12; i++) box(i * 83 % W, field + 4 + i * 11 % 24, 2, 2, i % 2 ? '#f4efe4' : '#f0c64f');
+    if (dark && !asleep && look !== 'moon') { ctx.globalAlpha = .45; box(0, 0, W, H, '#050a18'); ctx.globalAlpha = 1; }
+    if (look === 'rain' || look === 'storm') {
       ctx.globalAlpha = .4;
       for (let i = 0; i < 80; i++) box((i * 67 + 400 - f * 3 % 384) % W, (i * 41 + f * 11) % H, 1, 5, '#9cc4e4');
       ctx.globalAlpha = 1;
     }
-    if (kind === 'snow') for (let i = 0; i < 70; i++) box((i * 67 + Math.sin((f + i * 9) / 14) * 5 + W) % W, (i * 41 + f * (1 + i % 3 * .4)) % H, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#dbe4ec');
-    if (kind === 'storm' && f % 90 < 3) for (const [a, b, h] of [[123, 88, 14], [119, 101, 12], [115, 112, 16], [111, 127, 18]]) box(a, b, 4, h, '#ffe08a');
+    if (look === 'snow') for (let i = 0; i < 70; i++) box((i * 67 + Math.sin((f + i * 9) / 14) * 5 + W) % W, (i * 41 + f * (1 + i % 3 * .4)) % H, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#dbe4ec');
+    if (look === 'storm' && f % 90 < 3) for (const [a, b, h] of [[123, 88, 14], [119, 101, 12], [115, 112, 16], [111, 127, 18]]) box(a, b, 4, h, '#ffe08a');
+  }
+
+  // A crescent right of "Claude usage": a disc minus a smaller one up and to its left.
+  function moon() {
+    ctx.fillStyle = '#e6e0d2';
+    for (let y = -14.25; y < 14.5; y += .5) {
+      const w = Math.sqrt(207 - y * y), q = 144 - (y + 2.4) ** 2, start = q > 0 ? Math.max(-w, Math.sqrt(q) - 7.2) : -w;
+      const a = Math.round(start * 2) / 2, b = Math.round(w * 2) / 2;
+      if (b > a) ctx.fillRect(350 + a, 21 + y - .25, b - a, .5);
+    }
   }
 
   function house() {
@@ -136,10 +159,12 @@ function startScene(canvas, random = Math.random) {
     box(a - 5, g - 24, 9, 1, '#5b4030'); box(a + 22, g - 24, 9, 1, '#5b4030');
   }
 
+  function dim(by) { ctx.globalAlpha = by; box(0, 0, W, H, '#000'); ctx.globalAlpha = 1; }
+
   function zzz(a, b) {
     for (let i = 0; i < 3; i++) {
-      const p = (f + i * 14) % 42, size = 3 + i % 2, u = a + p / 4 + i, v = b - p / 2;
-      ctx.globalAlpha = 1 - p / 48;
+      const p = (f + i * 14) % 42, size = 5 + Math.floor(p / 14), u = Math.round(a + p / 4 + i), v = Math.round(b - p / 2);
+      ctx.globalAlpha = 1 - p / 42;
       box(u, v, size, 1, C.eye); box(u, v + size - 1, size, 1, C.eye);
       for (let k = 1; k < size - 1; k++) box(u + size - 1 - k, v + k, 1, 1, C.eye);
     }
@@ -152,19 +177,28 @@ function startScene(canvas, random = Math.random) {
       if (k === kind) return;
       kind = k; last = ''; ball = null; hold = false;
       rested = false;
-      if (k === 'rain' || k === 'storm') moveTo(home, 'inside', 5); else next();
+      if (k === 'rain' || k === 'storm') goHome(5); else next();
     },
     // Close to a Claude limit he goes straight over to the usage panel, and keeps coming back to it.
     setUsage(high) {
-      if (high && !usageHigh) { urgent = true; if (['sit', 'lie', 'stand'].includes(mode)) next(); }
-      if (!high) urgent = false;
+      if (high && !usageHigh) hurry('growl');
+      if (!high && urgent === 'growl') urgent = '';
       usageHigh = high;
     },
+    // At night he runs home and sleeps until morning, whatever happens.
+    setNight(on) {
+      if (on === asleep) return;
+      asleep = on; urgent = ''; ball = null; hold = false; rested = false;
+      next();
+    },
+    newWord() { if (!urgent) hurry('word'); },
     step() {
       f++;
       live();
       sky(); house();
       if (kind === 'snow') snowMan();
+      if (asleep) dim(.6);
+      if (looks() === 'moon') moon();
       if (mode === 'inside') { drawDog(ctx, 9, top, false, 'inside', f, false); zzz(46, feet - 18); }
       else {
         const pose = {run: 'run', chase: 'run', ready: 'stand', watch: 'stand', admire: 'sit', alert: t % 24 < 10 ? 'barkup' : 'lookup'}[mode] || mode;
@@ -172,6 +206,7 @@ function startScene(canvas, random = Math.random) {
         if (mode === 'snooze') zzz(x + (left ? 6 : 34), feet - 18);
       }
       if (ball) drawBall(ctx, Math.round(ball.x), Math.round(ball.y));
+      if (asleep) dim(.4); // the scenery twice, so he and the moon stay a little brighter
       return {mode, x, ball: ball && ball.x, hold};
     },
   };

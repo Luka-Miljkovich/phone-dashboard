@@ -4,7 +4,7 @@ let cheering = false, hop = 0, frame = 0; // Ajk hops for every raise, and keeps
 
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const savedStreak = () => JSON.parse(localStorage.getItem('streak')) || {days: 0, last: 0};
-const streakDays = () => { const s = savedStreak(); return s.last >= today() - 1 ? s.days : 0; };
+const streakDays = () => { const s = savedStreak(); return s.last >= lastWorkday(today()) ? s.days : 0; };
 const streakText = days => days ? `${days}-day streak` : '';
 
 setInterval(() => {

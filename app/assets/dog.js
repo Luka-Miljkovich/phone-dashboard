@@ -122,7 +122,7 @@ function dogPixels(pose, f, blink, smile) {
     const [x, y] = key.split(',').map(Number);
     for (const [i, j] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!px.has(i + ',' + j) && j < 70) rim.push(i + ',' + j);
   }
-  rim.forEach(k => px.set(k, C.line));
+  rim.forEach(k => px.set(k, pose === 'inside' ? '#3a312e' : C.line)); // softer in the dark doorway
   if (pose === 'bark' && f % 4 < 2) {
     const far = f < 2 ? 0 : 2;
     r(86, 14 - far, 5, 2, C.fx); r(87, 21, 8, 2, C.fx); r(86, 28 + far, 5, 2, C.fx);

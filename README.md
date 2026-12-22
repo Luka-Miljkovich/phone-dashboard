@@ -7,10 +7,12 @@ I saw an old Samsung Galaxy A54 lying around and wanted to put it to good use. I
 ## Why these things
 
 - **The time**, big enough to read from across the room.
-- **A new Spanish word every 10 minutes**, because I'm learning Spanish. It's everyday vocabulary with the English next to it, 363 words before anything repeats.
+- **A new Spanish word every 20 minutes**, because I'm learning Spanish. 3,000 everyday words, verbs and phrases with the English next to them, so it takes six weeks before anything repeats.
 - **The weather**, because I go into the office and want to know what I'm walking into. It shows what it's like now, plus the next 12 hours with the chance of rain.
 - **My Claude usage**, both the 5-hour and the weekly limit.
-- **An alarm I can't cheat.** It stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken. Ajk hops and barks for every raise, and the dashboard keeps a streak of the days I got up. The video never leaves the phone.
+- **An alarm I can't cheat.** It rings on workdays, and stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken. Ajk hops and barks for every raise, and the dashboard keeps a streak of the days I got up. The video never leaves the phone.
+
+![The alarm: three arm raises left, Ajk cheering](docs/alarm.png)
 
 ## Ajk
 
@@ -25,17 +27,20 @@ The background is the real weather outside, and what he does depends on it:
 | Snow | Visits the snowman, plays, warms up inside |
 | Fog | Wanders around, naps |
 
-Most of the time he just rests. Every now and then he walks up to the alarm or the Spanish word and barks at it. If one of my Claude limits reaches 90%, he goes over to it and growls.
+Most of the time he just rests. When a new Spanish word comes in, he runs over and barks at it, and now and then he barks at the alarm too. If one of my Claude limits reaches 90%, he goes over to it and growls.
 
 ![Rain: Ajk asleep in his doghouse](docs/rain.png)
 ![Snow: Ajk with the snowman](docs/snow.png)
 ![Claude usage at 93%: Ajk growling at it](docs/growl.png)
 
-From 20:00 to 06:00 the scene goes away and only a plain black view is left, dimmed after 23:00.
+From 20:00 to 06:00 everything goes dark. Ajk runs home and sleeps in his doghouse until morning, with little Z's floating up. After 23:00 the screen dims further, and from midnight until the alarm it's black except for a big, faint, reddish clock, so the OLED can rest. A tap brings everything back for a minute.
 
-![Night view](docs/night.png)
+![Night: Ajk asleep under a crescent moon](docs/night.png)
+![After midnight: only a faint clock](docs/black.png)
 
 These were taken on the phone, with sample weather and usage numbers.
+
+The thinking behind it is in the [product requirements document](docs/PRD.md).
 
 ## How it works
 
@@ -49,7 +54,7 @@ These were taken on the phone, with sample weather and usage numbers.
 | `app/assets/` | The page: `dog.js` draws Ajk, `scene.js` runs his day, `forecast.js`, `words.js`, `raises.js` and `ring.js` for the alarm |
 | `app/src/` | The Android side: alarm, sound, location |
 | `mac/` | The usage server |
-| `test/` | Tests, run each with `node` |
+| `test/` | Tests, run the `.js` ones with `node`; `AlarmTest.java` covers which day the alarm rings |
 
 ## Building it
 
