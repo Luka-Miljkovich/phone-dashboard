@@ -44,6 +44,7 @@ public class MainActivity extends Activity implements LocationListener {
         web.setBackgroundColor(0xFF000000);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setTextZoom(100);
+        web.getSettings().setDomStorageEnabled(true); // keeps the alarm streak
         web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW); // the Mac helper is http
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new Assets());

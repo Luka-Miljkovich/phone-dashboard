@@ -10,7 +10,7 @@ I saw an old Samsung Galaxy A54 lying around and wanted to put it to good use. I
 - **A new Spanish word every 10 minutes**, because I'm learning Spanish. It's everyday vocabulary with the English next to it, 363 words before anything repeats.
 - **The weather**, because I go into the office and want to know what I'm walking into. It shows what it's like now, plus the next 12 hours with the chance of rain.
 - **My Claude usage**, both the 5-hour and the weekly limit.
-- **An alarm I can't cheat.** It stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken. The video never leaves the phone.
+- **An alarm I can't cheat.** It stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken. Ajk hops and barks for every raise, and the dashboard keeps a streak of the days I got up. The video never leaves the phone.
 
 ## Ajk
 

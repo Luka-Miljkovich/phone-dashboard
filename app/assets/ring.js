@@ -1,8 +1,24 @@
 const RAISES = 5;
 let stream = null, active = null; // active: the current camera run, null when stopped
+let cheering = false, hop = 0, frame = 0; // Ajk hops for every raise, and keeps hopping once it is done
+
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const savedStreak = () => JSON.parse(localStorage.getItem('streak')) || {days: 0, last: 0};
+const streakDays = () => { const s = savedStreak(); return s.last >= today() - 1 ? s.days : 0; };
+const streakText = days => days ? `${days}-day streak` : '';
+
+setInterval(() => {
+  if ($('ring').hidden || document.hidden) return;
+  frame++;
+  if (hop) hop--; else if (cheering) hop = 8;
+  const ctx = $('coach').getContext('2d');
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.clearRect(0, 0, 48, 46);
+  drawDog(ctx, 0, 10 - Math.round(Math.sin(hop / 8 * Math.PI) * 9), true, hop ? 'bark' : 'sit', frame, false);
+}, 100);
 
 function showRing(on) {
-  if (on === !$('ring').hidden) return;
+  if (cheering || on === !$('ring').hidden) return;
   $('ring').hidden = !on;
   Android.bright(on); // the white screen is the only light in a dark room
   stopCamera();
@@ -15,7 +31,20 @@ function stopCamera() {
   stream = null;
 }
 
-function finish() { stopCamera(); Android.stopAlarm(); showRing(false); }
+function finish(raised) {
+  stopCamera();
+  Android.stopAlarm();
+  if (!raised) $('ring').hidden = true;
+  else cheering = true;
+  try {
+    localStorage.setItem('streak', JSON.stringify(nextStreak(savedStreak(), today(), raised)));
+    $('hint').textContent = streakText(streakDays());
+  } catch (e) { console.error('Streak not saved: ' + e); }
+  if (!raised) return Android.bright(false);
+  $('ringTitle').textContent = 'Done. Good job!';
+  $('count').hidden = true;
+  setTimeout(() => { cheering = false; showRing(false); }, 5000);
+}
 
 // The only way to skip the arm raises: the camera or detection is broken.
 function cameraFailed(e) {
@@ -64,9 +93,10 @@ async function startCamera() {
       lastFrame = video.currentTime;
       lastNew = performance.now();
       const seen = count(pose.detectForVideo(video, lastNew).landmarks[0]);
+      if ($('count').textContent != RAISES - seen.count) hop = 8;
       $('count').textContent = RAISES - seen.count;
-      $('hint').textContent = seen.visible ? 'I can see you.' : 'Looking for you. Stand in front of the phone.';
-      if (seen.count >= RAISES) finish();
+      $('hint').textContent = seen.visible ? (seen.count ? 'Ajk says keep going!' : 'I can see you.') : 'Looking for you. Stand in front of the phone.';
+      if (seen.count >= RAISES) finish(true);
     }
   } catch (e) {
     if (active === run) cameraFailed(e);
@@ -77,8 +107,6 @@ async function startCamera() {
 
 // Android takes the camera away while the dashboard is not on screen, so start again on return.
 document.addEventListener('visibilitychange', () => {
-  if ($('ring').hidden) return;
+  if ($('ring').hidden || cheering) return;
   if (document.hidden) stopCamera(); else startCamera();
 });
-$('retry').onclick = startCamera;
-$('stop').onclick = finish;

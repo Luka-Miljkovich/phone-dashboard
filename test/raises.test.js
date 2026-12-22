@@ -1,4 +1,4 @@
-const assert = require('assert'), raiseCounter = require('../app/assets/raises.js');
+const assert = require('assert'), {raiseCounter, nextStreak} = require('../app/assets/raises.js');
 const body = (left, right = left, face = 1, hands = 1) => {
   const p = [];
   const at = (i, x, y, visibility) => p[i] = {x, y, visibility};
@@ -18,4 +18,10 @@ assert.equal(run(times5([down, down, body(.1, .6), body(.1, .6)])), 0, 'one arm'
 assert.equal(run(times5([down, down, body(.1, .1, .2), body(.1, .1, .2)])), 0, 'person not visible');
 assert.equal(run(times5([down, down, body(.1, .1, 1, .1), body(.1, .1, 1, .1)])), 0, 'raised hands not seen');
 assert.equal(raiseCounter()(undefined).visible, false);
+const days = list => list.reduce((s, [day, raised]) => nextStreak(s, day, raised), {days: 0, last: 0}).days;
+assert.equal(days([[10, true], [11, true], [12, true]]), 3);
+assert.equal(days([[10, true], [10, true]]), 1, 'two alarms in one day');
+assert.equal(days([[10, true], [11, true], [13, true]]), 1, 'a missed day starts over');
+assert.equal(days([[10, true], [11, false], [12, true]]), 2, 'broken camera keeps the streak');
+assert.equal(days([[10, false]]), 0);
 console.log('ok');

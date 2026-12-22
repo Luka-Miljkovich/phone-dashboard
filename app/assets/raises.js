@@ -22,4 +22,10 @@ function raiseCounter() {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = raiseCounter;
+// Days in a row the alarm was stopped by raising arms. A day with a broken camera neither adds to it nor ends it.
+function nextStreak({days, last}, today, raised) {
+  if (last === today) return {days, last};
+  return {days: (last === today - 1 ? days : 0) + (raised ? 1 : 0), last: today};
+}
+
+if (typeof module !== 'undefined') module.exports = {raiseCounter, nextStreak};

@@ -47,6 +47,8 @@ main.night{opacity:.45}
 #ringTitle{font-size:4.6vw;margin-bottom:3vh;font-weight:400;line-height:1.1}
 #count{font-size:26vw;font-weight:400;line-height:.85;letter-spacing:-.04em}
 #hint{font-size:2.8vw;margin-top:2vh}
+#streak{margin-right:1vw}
+#coach{width:34vw;image-rendering:pixelated}
 #ring video{position:absolute;width:1px;height:1px;opacity:0}
 #ring button{font:inherit;font-size:3.4vw;background:#14120f;color:#f1ece2;border:0;border-radius:1vw;padding:3vh 4vw;margin-top:5vh}
 </style>
@@ -61,7 +63,7 @@ main.night{opacity:.45}
       <div><div class="temp" id="temp">--°</div><div id="sky">Finding location</div><div id="range" class="muted small"></div></div>
       <div class="side">
         <div id="word" lang="es"></div><div id="meaning" class="muted"></div>
-        <button id="alarm"><span class="muted">Next alarm</span><b id="alarmTime"></b></button>
+        <button id="alarm"><span id="streak" class="muted small"></span> <span class="muted">Next alarm</span><b id="alarmTime"></b></button>
       </div>
     </div>
   </section>
@@ -80,6 +82,7 @@ main.night{opacity:.45}
     <button id="stop" hidden>Stop alarm</button>
     <button id="retry" hidden>Try camera again</button>
   </div>
+  <canvas id="coach" width="96" height="92" role="img" aria-label="Ajk cheering you on"></canvas>
   <video id="video" muted playsinline></video>
 </section>
 <script src="config.js"></script>
@@ -101,6 +104,7 @@ function tick() {
   [$('word').textContent, $('meaning').textContent] = wordAt(now.getTime());
   const next = Android.nextAlarm();
   $('alarmTime').textContent = next ? new Date(next).toLocaleDateString('en-GB', {weekday: 'short'}) + ' ' + time(new Date(next)) : 'Not set';
+  $('streak').textContent = streakText(streakDays());
   // Drift a few pixels each minute so the OLED does not burn in.
   const m = Math.floor(now / 60000);
   $('main').style.transform = `translate(${m % 9 - 4}px,${Math.floor(m / 9) % 9 - 4}px)`;
@@ -159,6 +163,8 @@ async function loadUsage() {
 }
 
 $('alarm').onclick = () => Android.editAlarm();
+$('retry').onclick = startCamera;
+$('stop').onclick = () => finish(false);
 const scene = startScene($('scene'));
 setInterval(() => { if (document.body.classList.contains('day') && $('ring').hidden && !document.hidden) scene.step(); }, 100);
 tick(); loadWeather(); loadUsage();
