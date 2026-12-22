@@ -1,4 +1,4 @@
-const assert = require('assert'), {raiseCounter, nextStreak, blackout} = require('../app/assets/raises.js');
+const assert = require('assert'), {raiseCounter, nextStreak, blackout, stuck} = require('../app/assets/raises.js');
 const body = (left, right = left, face = 1, hands = 1) => {
   const p = [];
   const at = (i, x, y, visibility) => p[i] = {x, y, visibility};
@@ -18,12 +18,14 @@ assert.equal(run(times5([down, down, body(.1, .6), body(.1, .6)])), 0, 'one arm'
 assert.equal(run(times5([down, down, body(.1, .1, .2), body(.1, .1, .2)])), 0, 'person not visible');
 assert.equal(run(times5([down, down, body(.1, .1, 1, .1), body(.1, .1, 1, .1)])), 0, 'raised hands not seen');
 assert.equal(raiseCounter()(undefined).visible, false);
+assert.equal(stuck(179999, 0), false, 'no early way out');
+assert.equal(stuck(180000, 0), true, 'never trapped');
 const days = list => list.reduce((s, [day, raised]) => nextStreak(s, day, raised), {days: 0, last: 0}).days;
 // Day 4 is a Monday, 8 a Friday, 11 the next Monday.
 assert.equal(days([[4, true], [5, true], [6, true]]), 3);
 assert.equal(days([[4, true], [4, true]]), 1, 'two alarms in one day');
 assert.equal(days([[4, true], [5, true], [7, true]]), 1, 'a missed day starts over');
-assert.equal(days([[4, true], [5, false], [6, true]]), 2, 'broken camera keeps the streak');
+assert.equal(days([[4, true], [5, false], [6, true]]), 2, 'the stop button keeps the streak');
 assert.equal(days([[7, true], [8, true], [11, true]]), 3, 'the weekend keeps the streak');
 assert.equal(days([[7, true], [11, true]]), 1, 'a missed Friday does not');
 assert.equal(days([[4, false]]), 0);

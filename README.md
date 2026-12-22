@@ -2,6 +2,10 @@
 
 I saw an old Samsung Galaxy A54 lying around and wanted to put it to good use. I also wanted something on my desk that shows me the few things I actually look for during the day. So I wiped the phone, turned it sideways and built this for it.
 
+**Start with the [product requirements document](docs/PRD.md)** for the thinking behind it: the problem, what I left out, how I'll know it works and what could go wrong.
+
+**Status:** version 1 is running on my desk. The alarm still has to prove itself on real mornings.
+
 ![Sunny day: Ajk chasing his orange ball](docs/sun.png)
 
 ## Why these things
@@ -10,13 +14,13 @@ I saw an old Samsung Galaxy A54 lying around and wanted to put it to good use. I
 - **A new Spanish word every 20 minutes**, because I'm learning Spanish. 3,000 everyday words, verbs and phrases with the English next to them, so it takes six weeks before anything repeats.
 - **The weather**, because I go into the office and want to know what I'm walking into. It shows what it's like now, plus the next 12 hours with the chance of rain.
 - **My Claude usage**, both the 5-hour and the weekly limit.
-- **An alarm I can't cheat.** It rings on workdays, and stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken. Ajk hops and barks for every raise, and the dashboard keeps a streak of the days I got up. The video never leaves the phone.
+- **An alarm that makes me get up.** It rings on workdays, and stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken, or after three minutes without a raise, so a dark room can't leave it ringing forever. Ajk hops and barks for every raise, and the dashboard keeps a streak of the days I got up. The video never leaves the phone.
 
 ![The alarm: three arm raises left, Ajk cheering](docs/alarm.png)
 
 ## Ajk
 
-The fun part is my dog. Ajk is a Rottweiler with a cropped tail and a steel chain, and he lives at the bottom of the screen in pixel art.
+The fun part is my dog. Ajk is a Rottweiler with a steel chain, and he lives at the bottom of the screen in pixel art.
 
 The background is the real weather outside, and what he does depends on it:
 
@@ -38,9 +42,7 @@ From 20:00 to 06:00 everything goes dark. Ajk runs home and sleeps in his doghou
 ![Night: Ajk asleep under a crescent moon](docs/night.png)
 ![After midnight: only a faint clock](docs/black.png)
 
-These were taken on the phone, with sample weather and usage numbers.
-
-The thinking behind it is in the [product requirements document](docs/PRD.md).
+The alarm and after-midnight pictures were taken on the phone. The others are the same page rendered on my Mac, with sample weather and usage numbers.
 
 ## How it works
 

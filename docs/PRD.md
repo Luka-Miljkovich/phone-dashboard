@@ -45,7 +45,7 @@ I also had an old phone lying around that still worked.
 - As someone building a habit, I want to see my streak so that I have a reason to keep it going.
 
 **When something breaks**
-- As a user whose camera has failed, I want another way to stop the alarm so that it can't ring forever.
+- As a user whose camera has failed or can't see me, I want another way to stop the alarm so that it can't ring forever.
 - As a user whose Mac is off, I want to see that the usage numbers are old so that I don't trust them by mistake.
 
 ## Requirements
@@ -64,6 +64,7 @@ I also had an old phone lying around that still worked.
 - [x] Given it's ringing, when the camera has seen five full raises of both arms, then it stops
 - [x] Standing still, raising one arm or holding both arms up doesn't count as five raises
 - [x] Given the camera doesn't work, then a stop button appears
+- [x] Given three minutes pass without a counted raise, then a stop button appears, until the next raise
 - [ ] Confirmed with a real morning alarm since the redesign
 - [ ] Confirmed after the phone restarts
 
@@ -94,7 +95,7 @@ I also had an old phone lying around that still worked.
 
 **Streak**
 - [x] Counts workdays in a row on which the alarm was stopped by moving
-- [x] Weekends and a broken camera don't end it. A missed workday does
+- [x] Weekends and using the stop button don't end it. A missed workday does
 
 ### P2: later, not planned in detail
 
@@ -123,7 +124,7 @@ The alarm is the one that can't fail. If it misses even once, fixing that comes 
 | Risk | Impact | What's in place |
 | --- | --- | --- |
 | The alarm doesn't ring | Late for work | It uses Android's own alarm clock function. **Keep a backup alarm until it has proven itself** |
-| Bad light stops the camera from counting | The alarm can't be stopped by moving | The alarm screen is bright and lights up the room. Not yet tested in a fully dark room |
+| Bad light stops the camera from counting | The alarm can't be stopped by moving | The alarm screen is bright and lights up the room, and a stop button appears after three minutes without a raise. Not yet tested in a fully dark room |
 | Burn-in, because the screen is always on | Permanent marks | Drift, dimming and black hours. This lowers the risk but doesn't remove it |
 | Always being plugged in wears out the battery | The battery ages or swells | Nothing yet, see open questions |
 | The way Claude usage is read changes | The usage panel stops working | The rest of the dashboard keeps working |

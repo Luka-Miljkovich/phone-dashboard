@@ -22,10 +22,13 @@ function raiseCounter() {
   };
 }
 
+// After three minutes without a raise, a dark room or a bad angle must not keep the alarm ringing forever.
+const stuck = (now, lastRaise) => now - lastRaise >= 180000;
+
 // Day 0 was a Thursday, so 2 and 3 are the weekend, when the alarm does not ring.
 const lastWorkday = day => { do day--; while (day % 7 === 2 || day % 7 === 3); return day; };
 
-// Workdays in a row the alarm was stopped by raising arms. A day with a broken camera neither adds to it nor ends it.
+// Workdays in a row the alarm was stopped by raising arms. A day ended with the stop button neither adds to it nor ends it.
 function nextStreak({days, last}, today, raised) {
   if (last === today) return {days, last};
   return {days: (last >= lastWorkday(today) ? days : 0) + (raised ? 1 : 0), last: today};
@@ -38,4 +41,4 @@ function blackout(now, nextAlarm, rang) {
   return !rang && now.getHours() < 6;
 }
 
-if (typeof module !== 'undefined') module.exports = {raiseCounter, nextStreak, blackout};
+if (typeof module !== 'undefined') module.exports = {raiseCounter, nextStreak, blackout, stuck};

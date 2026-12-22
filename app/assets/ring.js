@@ -46,7 +46,7 @@ function finish(raised) {
   setTimeout(() => { cheering = false; showRing(false); }, 5000);
 }
 
-// The only way to skip the arm raises: the camera or detection is broken.
+// The camera or detection is broken, so offer the stop button at once.
 function cameraFailed(e) {
   console.error('Camera check failed: ' + e);
   stopCamera();
@@ -82,7 +82,7 @@ async function startCamera() {
     await within(10000, 'Video', video.play());
     pose = await within(40000, 'Pose model', loadPose());
     const count = raiseCounter();
-    let lastFrame = -1, lastNew = performance.now();
+    let lastFrame = -1, lastNew = performance.now(), lastRaise = lastNew;
     while (active === run) {
       await new Promise(r => setTimeout(r, 15));
       if (active !== run) return;
@@ -93,9 +93,12 @@ async function startCamera() {
       lastFrame = video.currentTime;
       lastNew = performance.now();
       const seen = count(pose.detectForVideo(video, lastNew).landmarks[0]);
-      if ($('count').textContent != RAISES - seen.count) hop = 8;
+      if ($('count').textContent != RAISES - seen.count) { hop = 8; lastRaise = lastNew; }
       $('count').textContent = RAISES - seen.count;
-      $('hint').textContent = seen.visible ? (seen.count ? 'Ajk says keep going!' : 'I can see you.') : 'Looking for you. Stand in front of the phone.';
+      const offerStop = stuck(lastNew, lastRaise);
+      $('stop').hidden = !offerStop;
+      $('count').hidden = offerStop; // both do not fit on the screen
+      $('hint').textContent = offerStop ? 'Three minutes without a raise. Try more light, or stop the alarm here.' : seen.visible ? (seen.count ? 'Ajk says keep going!' : 'I can see you.') : 'Looking for you. Stand in front of the phone.';
       if (seen.count >= RAISES) finish(true);
     }
   } catch (e) {
