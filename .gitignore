@@ -1,0 +1,8 @@
+.DS_Store
+.debug.keystore
+.phone
+.token
+.toolchain/
+build/
+helper.log
+screenshot-*.png

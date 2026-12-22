@@ -1,0 +1,69 @@
+# Desk dashboard, featuring Ajk
+
+I wanted something on my desk that shows me the few things I actually look for during the day. So I wiped a Samsung Galaxy A54, turned it sideways and built this for it.
+
+![Sunny day: Ajk chasing his orange ball](docs/sun.png)
+
+## Why these things
+
+- **The time**, big enough to read from across the room.
+- **A new Spanish word every 10 minutes**, because I'm learning Spanish. It's everyday vocabulary with the English next to it, 363 words before anything repeats.
+- **The weather**, because I go into the office and want to know what I'm walking into. It shows what it's like now, plus the next 12 hours with the chance of rain.
+- **My Claude usage**, both the 5-hour and the weekly limit.
+- **An alarm I can't cheat.** It stops when the front camera has seen me raise both arms over my head five times. There's no snooze. A stop button only appears if the camera is broken. The video never leaves the phone.
+
+## Ajk
+
+The fun part is my dog. Ajk is a Rottweiler with a cropped tail and a steel chain, and he lives at the bottom of the screen in pixel art.
+
+The background is the real weather outside, and what he does depends on it:
+
+| Outside | Ajk |
+| --- | --- |
+| Sun or clouds | Strolls across the field, runs, plays fetch with himself, lies down with his tongue out |
+| Rain or storm | Sleeps in his doghouse |
+| Snow | Visits the snowman, plays, warms up inside |
+| Fog | Wanders around, naps |
+
+Most of the time he just rests. Every now and then he walks up to the alarm or the Spanish word and barks at it. If one of my Claude limits reaches 90%, he goes over to it and growls.
+
+![Rain: Ajk asleep in his doghouse](docs/rain.png)
+![Snow: Ajk with the snowman](docs/snow.png)
+![Claude usage at 93%: Ajk growling at it](docs/growl.png)
+
+From 20:00 to 06:00 the scene goes away and only a plain black view is left, dimmed after 23:00.
+
+![Night view](docs/night.png)
+
+These were taken on the phone, with sample weather and usage numbers.
+
+## How it works
+
+- **The app** is a small native Android shell around a web page. The page, the drawings and the word list are plain JavaScript with no framework. Ajk is drawn in code, so there are no image files.
+- **The weather** comes from [Open-Meteo](https://open-meteo.com), which needs no account. The location is rounded to about 1 km before it's sent.
+- **The arm raises** are counted on the phone with [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) pose detection.
+- **The Claude usage** comes from a small Python server on my Mac, which asks Claude Code for `/usage` every few minutes. It also opens the dashboard when I plug the phone in.
+
+| Path | What's there |
+| --- | --- |
+| `app/assets/` | The page: `dog.js` draws Ajk, `scene.js` runs his day, `forecast.js`, `words.js`, `raises.js` and `ring.js` for the alarm |
+| `app/src/` | The Android side: alarm, sound, location |
+| `mac/` | The usage server |
+| `test/` | Tests, run each with `node` |
+
+## Building it
+
+It's made for one phone and one Mac, so expect to adjust things. There's no Gradle; `build.sh` calls the Android tools directly. It expects these in `.toolchain/`:
+
+- `jdk/`: a JDK 17 for macOS
+- `sdk/`: the Android SDK with `platform-tools`, `build-tools/35.0.0` and `platforms/android-35`
+- `pose/`: MediaPipe's `pose_landmarker_lite` model as `pose.task`, and the `@mediapipe/tasks-vision` 1.5.0 package in `pkg/`
+
+Then, with USB debugging on:
+
+```bash
+./build.sh
+./install.sh
+```
+
+For the usage panel, put the phone's serial number (from `adb devices`) in a file called `.phone`, then run `./autostart.sh`. The phone and the Mac need to be on the same Wi-Fi.

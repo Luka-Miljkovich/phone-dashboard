@@ -1,0 +1,21 @@
+const assert = require('assert'), raiseCounter = require('../app/assets/raises.js');
+const body = (left, right = left, face = 1, hands = 1) => {
+  const p = [];
+  const at = (i, x, y, visibility) => p[i] = {x, y, visibility};
+  at(0, .5, .2, face); at(11, .55, .3, face); at(12, .45, .3, face); at(15, .6, left, hands); at(16, .4, right, hands);
+  return p;
+};
+const down = body(.6), up = body(.1), mid = body(.25);
+const run = frames => { const c = raiseCounter(); let r; frames.forEach(f => r = c(f)); return r.count; };
+const times5 = f => Array(5).fill(f).flat();
+assert.equal(run(times5([down, down, mid, up, up, mid])), 5);
+assert.equal(run(times5([body(1.2, 1.2, 1, .1), body(1.2, 1.2, 1, .1), up, up])), 5, 'lowered hands out of view');
+assert.equal(run(Array(50).fill(down)), 0, 'standing still');
+assert.equal(run(Array(50).fill(up)), 0, 'must start with hands down');
+assert.equal(run([down, down, ...Array(50).fill(up)]), 1, 'holding hands up counts once');
+assert.equal(run([down, down, up, down, down]), 0, 'one stray frame');
+assert.equal(run(times5([down, down, body(.1, .6), body(.1, .6)])), 0, 'one arm');
+assert.equal(run(times5([down, down, body(.1, .1, .2), body(.1, .1, .2)])), 0, 'person not visible');
+assert.equal(run(times5([down, down, body(.1, .1, 1, .1), body(.1, .1, 1, .1)])), 0, 'raised hands not seen');
+assert.equal(raiseCounter()(undefined).visible, false);
+console.log('ok');

@@ -1,0 +1,10 @@
+const assert = require('assert'), {WORDS, wordAt} = require('../app/assets/words.js');
+assert(WORDS.every(w => w.length === 2 && w.every(s => s && s === s.trim())), 'every line is spanish|english');
+const dup = WORDS.map(w => w[0]).filter((s, i, all) => all.indexOf(s) !== i);
+assert.deepEqual(dup, [], 'duplicates');
+const t = 1.8e12, shown = WORDS.map((_, i) => wordAt(t + i * 600000)[0]);
+assert.equal(new Set(shown).size, WORDS.length, 'no repeats in a full round');
+assert.equal(wordAt(t), wordAt(t + 599999), 'stays for 10 minutes');
+assert.notEqual(wordAt(t), wordAt(t + 600000));
+for (const n of [1, 2, 3, 10]) assert(wordAt(t, WORDS.slice(0, n)), 'short list');
+console.log('ok', WORDS.length, 'words; longest', [0, 1].map(k => WORDS.map(w => w[k]).sort((a, b) => b.length - a.length)[0]));
